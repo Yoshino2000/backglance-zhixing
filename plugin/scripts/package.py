@@ -34,7 +34,7 @@ def main():
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, data)
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
-    Path(str(target) + ".sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8")
+    Path(str(target) + ".sha256").write_text(f"{digest}  {target.name}\n", encoding="utf-8", newline="\n")
     print(f"{target}  {target.stat().st_size:,} bytes  sha256 {digest}")
 
 
