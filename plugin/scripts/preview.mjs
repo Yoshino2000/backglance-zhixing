@@ -1,24 +1,26 @@
 // A stand-in for Backglance to look at the built plugin in a browser:
-//   node plugin/scripts/preview.mjs [port] [--demo] [--at=15:30]
+//   node plugin/scripts/preview.mjs [port] [--demo] [--demo=en] [--at=15:30] [--at=2026-12-24T15:30]
 // Its scripts, its content policy and the sandbox of its pages are taken from Backglance's source,
 // which is expected next to this repository. Data lives in a temporary folder.
 import { createServer as createHttp } from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
-const demo = process.argv.includes("--demo");
+const demo = /^--demo(?:=(\w+))?$/.exec(process.argv.find(a => a.startsWith("--demo")) ?? "");
 // A page about the day looks empty at night: --at sets the clock of everything here
-const clock = /^--at=(\d\d:\d\d)$/.exec(process.argv.find(a => a.startsWith("--at=")) ?? "")?.[1];
-const shift = clock ? new Date(new Date().toDateString() + " " + clock).getTime() - Date.now() : 0;
+const at = /^--at=(?:(\d{4}-\d\d-\d\d)T)?(\d\d:\d\d)$/.exec(process.argv.find(a => a.startsWith("--at=")) ?? "");
+const shift = at ? new Date(`${at[1] ?? new Date().toLocaleDateString("sv")}T${at[2]}`).getTime() - Date.now() : 0;
 const setClock = shift ? `{const D=Date,by=${shift};globalThis.Date=class extends D{constructor(...a){a.length?super(...a):super(D.now()+by)}static now(){return D.now()+by}}}\n` : "";
 if (shift) (0, eval)(setClock);
 const port = Number(process.argv.slice(2).find(a => /^\d+$/.test(a)) ?? 8775);
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const files = join(root, "plugin/dist/package");
-const source = await readFile(process.env.BACKGLANCE_FILE_READER
-  ?? join(root, "../Hindsight/src-tauri/src/plugins/file_reader.rs"), "utf8");
+// Its repository used to be called Hindsight
+const reader = ["Backglance", "Hindsight"].map(name => join(root, "..", name, "src-tauri/src/plugins/file_reader.rs"));
+const source = await readFile(reader.find(existsSync) ?? reader[0], "utf8");
 const constant = name => {
   const found = new RegExp(`const ${name}: &str = r#"([^]*?)"#;`).exec(source);
   if (!found) throw new Error(`${name} is not in file_reader.rs`);
@@ -36,7 +38,7 @@ const vite = await createServer({ root, configFile: false, appType: "custom", lo
 const { Host } = await vite.ssrLoadModule("/plugin/test/host.ts");
 const db = new Host();
 const { seedDemo, categories, apps } = await vite.ssrLoadModule("/plugin/test/demo.ts");
-if (demo) await seedDemo(db.open());
+if (demo) await seedDemo(db.open(), demo[1]);
 /** What Backglance itself would say about a day: here, what the plugin has recorded. */
 function totals(date) {
   if (date > new Date().toLocaleDateString("sv")) throw new Error("that day has not come yet");

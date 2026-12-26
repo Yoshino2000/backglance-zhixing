@@ -21,13 +21,31 @@ const shape: [string, string, string[]][] = [
   ["08:52", "09:36", ["chrome", "WeChat", "explorer"]], ["09:36", "11:34", ["WINWORD", "Zotero", "chrome"]], ["12:40", "13:15", ["bilibili", "WeChat"]],
   ["13:52", "16:04", ["Code", "WindowsTerminal", "chrome"]], ["16:20", "17:35", ["chrome", "Zotero", "WeChat"]], ["19:40", "21:25", ["Code", "chrome", "bilibili"]],
 ];
-const SITE = "site:github.com", WORDS = "title:搬家";
+const SITE = "site:github.com";
 /** Since when the two rules are there: they cannot know what was before. */
 const RULES = -12;
 
-export async function seedDemo(window: Window, now = Date.now()) {
+const ENGLISH: Record<string, string> = {
+  写作: "Writing", 编程: "Coding", 资料: "Reading", 沟通: "Chat", 视频: "Video", 其他: "Other",
+  毕业论文: "Thesis", 插件开发: "Plugin", 搬家: "Moving",
+  写完第三章方法部分: "Finish the methods chapter", 整理变量表: "Tidy the table of variables", 补统计方法引用: "Cite the statistics", 重画流程图: "Redraw the flow chart",
+  "样本筛选流程图要重画。": "The chart of how samples were picked needs redrawing.",
+  回复导师批注: "Answer the review notes", 跑一遍敏感性分析: "Run the sensitivity analysis", 整理参考文献格式: "Format the references", 提交初稿: "Hand in the first draft",
+  修复导入时的编码问题: "Fix the encoding of imports", 写更新说明: "Write the release notes", 录一段演示视频: "Record a demo video", 给导入功能写说明: "Write a guide to imports",
+  联系搬家公司: "Call the movers", 打包书架: "Pack the bookshelf", 买封箱胶带和纸箱: "Buy tape and boxes", 问老王借推车: "Borrow a cart from Sam", 比较三家宽带的价格: "Compare broadband prices",
+  把旧书挂到闲鱼: "Sell the old books", 量新家的尺寸: "Measure the new flat", 退健身卡: "Cancel the gym", 交水电费: "Pay the utility bill", 每周例会: "Weekly meeting",
+  确认实验数据口径: "Settle the data definitions", 取快递: "Pick up a parcel", 画系统结构图: "Draw the system diagram", 升级构建脚本: "Update the build script", 写第二章: "Write chapter 2",
+  帮同学改简历: "Help a friend with a CV", 看三套房子: "See three flats", 退掉旧宽带: "Cancel the old broadband", 整理实验记录: "Sort the lab notes", 读完三篇综述: "Read three reviews",
+  修复深色模式的对比度: "Fix the contrast in dark mode", 和导师讨论提纲: "Discuss the outline", 列搬家清单: "List what to move", 修复时区问题: "Fix time zones", 写第一章: "Write chapter 1",
+  改插件图标: "Change the plugin icon", 预约体检: "Book a check-up", 补单元测试: "Add unit tests",
+};
+
+/** `lang`: en puts the names of everything in English. */
+export async function seedDemo(window: Window, lang?: string, now = Date.now()) {
+  const say = (text: string) => lang === "en" ? ENGLISH[text] : text, words = "title:" + say("搬家").toLowerCase();
+  for (const c of Object.values(categories)) c.name = say(c.name);
   await window.run("bootstrap");
-  await window.store.write(fill);
+  await window.store.write(tx => fill(tx, say, words));
   // The same numbers every time
   let seed = 7;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -40,7 +58,7 @@ export async function seedDemo(window: Window, now = Date.now()) {
       for (let at = start; at < end;) {
         const app = used[random() < .68 ? 0 : 1 + Math.floor(random() * (used.length - 1))];
         // Beside the editor, the browser is mostly on one website
-        const rule = offset < RULES ? null : app === "chrome" && used[0] === "Code" ? SITE : from === "16:20" && app === "chrome" && offset > -6 && offset < -1 ? WORDS : null;
+        const rule = offset < RULES ? null : app === "chrome" && used[0] === "Code" ? SITE : from === "16:20" && app === "chrome" && offset > -6 && offset < -1 ? words : null;
         recorder.see({ app, category: categories[apps[app]], rule }, at);
         at += 20_000 + random() * 420_000;
       }
@@ -50,14 +68,14 @@ export async function seedDemo(window: Window, now = Date.now()) {
   await recorder.flush(bounds(dayText(today - 40))[0] * 1000);
 }
 
-function fill(tx: Tx) {
+function fill(tx: Tx, say: (text: string) => string, words: string) {
   const today = day(todayKey());
   const date = (offset: number) => dayText(today + offset);
   const at = (offset: number, time: string) => isoNow(new Date(`${date(offset)}T${time}:00`).getTime());
-  const project = (name: string, color: string) => tasks.editList(tx, tasks.createList(tx, name).id, name, color, true)
-    ?? tx.all("list").find(l => l.name === name)!.id;
+  const project = (name: string, color: string) => tasks.editList(tx, tasks.createList(tx, say(name)).id, say(name), color, true)
+    ?? tx.all("list").find(l => l.name === say(name))!.id;
   const task = (title: string, listId: string | undefined, patch: object = {}, more: Partial<TaskData> = {}, inToday = false) => {
-    const { id } = tasks.createTask(tx, title, listId, inToday, patch);
+    const { id } = tasks.createTask(tx, say(title), listId, inToday, patch);
     if (Object.keys(more).length) tx.put("task", { ...tx.get("task", id)!, ...more });
     return id;
   };
@@ -66,9 +84,9 @@ function fill(tx: Tx) {
 
   const paper = project("毕业论文", "#4167d5"), plugin = project("插件开发", "#9060c8"), home = project("搬家", "#db8b2f");
 
-  const method = task("写完第三章方法部分", paper, { planStart: date(-2), planEnd: date(1), dueDate: date(1), dueTime: "18:00", importance: 2, progress: 60, notes: "样本筛选流程图要重画。", estimate: 360 }, {}, true);
+  const method = task("写完第三章方法部分", paper, { planStart: date(-2), planEnd: date(1), dueDate: date(1), dueTime: "18:00", importance: 2, progress: 60, notes: say("样本筛选流程图要重画。"), estimate: 360 }, {}, true);
   for (const [title, progress] of [["整理变量表", 100], ["补统计方法引用", 40], ["重画流程图", 0]] as const) {
-    tasks.addStep(tx, method, title);
+    tasks.addStep(tx, method, say(title));
     const step = tx.all("step").filter(s => s.taskId === method).at(-1)!;
     if (progress) tasks.editStep(tx, step.id, { progress });
   }
@@ -109,9 +127,9 @@ function fill(tx: Tx) {
     [-1, "14:05", "15:40", "画系统结构图"], [-1, "19:50", "21:05", "升级构建脚本"], [-2, "09:40", "11:20", "写完第三章方法部分"],
     [-2, "14:10", "15:30", "修复导入时的编码问题"], [-3, "10:00", "11:30", "写第二章"], [-3, "16:20", "17:30", "写第二章"], [-4, "13:30", "15:10", "看三套房子"],
     [-5, "19:45", "21:10", "补单元测试"], [-8, "09:50", "11:25", "写第二章"], [-9, "14:00", "16:00", "写第二章"], [-12, "14:15", "15:50", "补单元测试"],
-  ] as const) if (moment(offset, until) < now) addLog(tx, tx.all("task").find(t => t.title === title)!.id, moment(offset, from), moment(offset, until));
+  ] as const) if (moment(offset, until) < now) addLog(tx, tx.all("task").find(t => t.title === say(title))!.id, moment(offset, from), moment(offset, until));
   for (const [source, listId, from, until] of [["app:WINWORD", paper], ["app:Zotero", paper], ["app:EXCEL", paper, null, date(-7)], ["app:EXCEL", home, date(-6)],
-    ["category:code", plugin], [SITE, plugin, date(RULES)], [WORDS, home, date(RULES)]] as const) setLink(tx, source, listId, { from, until });
-  startTiming(tx, tx.all("task").find(t => t.title === "修复导入时的编码问题")!.id, Date.now() - 754_000);
+    ["category:code", plugin], [SITE, plugin, date(RULES)], [words, home, date(RULES)]] as const) setLink(tx, source, listId, { from, until });
+  startTiming(tx, tx.all("task").find(t => t.title === say("修复导入时的编码问题"))!.id, Date.now() - 754_000);
   beatTiming(tx);
 }
