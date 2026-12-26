@@ -61,6 +61,8 @@ export type ListItem = {
   isInbox: boolean;
   isProject: boolean;
   archived: boolean;
+  /** Only the plugin says when. */
+  archivedAt?: string | null;
   openCount: number;
 };
 
@@ -89,6 +91,9 @@ export type TaskRow = {
   dueTime: string | null;
   planStart: string | null;
   planEnd: string | null;
+  // Only the plugin has these: expected minutes, and the occasion to be reminded of the task
+  estimate?: number | null;
+  cue?: string | null;
 };
 
 export type StepPatch = Partial<{
@@ -137,6 +142,8 @@ export type TaskDetail = {
   planEnd: string | null;
   dueDate: string | null;
   dueTime: string | null;
+  estimate?: number | null;
+  cue?: string | null;
   steps: StepItem[];
 };
 
@@ -160,6 +167,9 @@ export type TaskPatch = Partial<{
   remindAt: string;
   advance: number;
   repeatRule: string;
+  // 0 and "" clear them
+  estimate: number;
+  cue: string;
 }>;
 
 export type Appearance = {

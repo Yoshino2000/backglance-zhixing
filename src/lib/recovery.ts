@@ -12,6 +12,7 @@ export const progressLabel: Record<api.RestoreProgress, string> = {
 const kinds: Record<string, string> = {
   daily: "每日备份", weekly: "每周备份", event: "操作前备份", manual: "手动备份",
   legacy: "旧版备份", restore: "恢复前备份", upgrade: "升级前备份", workspace: "本机资料库",
+  import: "导入的备份",
 };
 export const kindLabel = (kind: string) => kinds[kind] || "本机备份";
 export const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);

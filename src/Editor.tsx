@@ -11,7 +11,7 @@ import type { RepeatOptions } from "./lib/recurrence";
 import { Check, Star, I, IconBtn, Field, Range, Progress, Modal } from "./ui";
 import { TaskCalendar } from "./TaskCalendar";
 import { TaskNotes } from "./TaskNotes";
-import { TaskKind, RepeatFields, DateFields, DateInput, ReminderFields } from "./TaskScheduleFields";
+import { TaskKind, RepeatFields, DateFields, DateInput, ReminderFields, ExtraFields } from "./TaskScheduleFields";
 import "./task-editor.css";
 
 export type NewTask = (title: string, listId: string, patch: TaskPatch) => Promise<boolean>;
@@ -89,6 +89,8 @@ export function Composer({
   auto = false,
   close,
   message,
+  draft = "",
+  keep,
 }: {
   lists: ListItem[];
   taskRecognition: boolean;
@@ -98,8 +100,10 @@ export function Composer({
   auto?: boolean;
   close?: () => void;
   message?: ReactNode;
+  draft?: string;
+  keep?: (text: string) => void;
 }) {
-  const [value, set] = useState(""),
+  const [value, set] = useState(draft),
     [raw, literal] = useState(false),
     [period, choose] = useState<0 | 12>();
   const [busy, wait] = useState(false),
@@ -113,6 +117,7 @@ export function Composer({
   const parsed = useMemo(() => previewTaskInput(value, lists, taskRecognition && !raw, period),
     [value, lists, taskRecognition, raw, period]);
   const full = auto || extra;
+  useEffect(() => keep?.(value), [value]);
   useEffect(() => {
     if (!full) return;
     // A dialog only accepts focus after its native showModal() call.
@@ -294,6 +299,7 @@ export function Composer({
                 <ReminderFields task={patch} change={change} draft />
               </>
             )}
+            <ExtraFields task={patch} change={change} repeating={repeating} />
             <TaskNotes value={custom.notes || ""} full={writing} toggle={write}
               draft={(notes) => change({ notes })} />
           </div>
@@ -326,7 +332,10 @@ type EditProps = {
   lists: ListItem[];
   save: (p: TaskPatch) => void;
   toggle: () => void;
-  focus: () => void;
+  focus?: () => void;
+  /** Shown in place of the button that starts a focus session, and below the steps. */
+  lead?: ReactNode;
+  more?: ReactNode;
   remove: () => void;
   close: () => void;
   step: (title: string) => Promise<boolean>;
@@ -342,6 +351,8 @@ export function Detail({
   save,
   toggle,
   focus,
+  lead,
+  more,
   remove,
   close,
   step,
@@ -369,10 +380,12 @@ export function Detail({
         <div className="between edithead">
           <ProjectSelect lists={lists} label={tr("移动到项目")} value={t.listId}
             change={(listId) => save({ listId })} />
-          <button className="link" onClick={focus}>
-            <I name="Timer" size={17} />
-            {tr("开始专注")}
-          </button>
+          {focus ? (
+            <button className="link" onClick={focus}>
+              <I name="Timer" size={17} />
+              {tr("开始专注")}
+            </button>
+          ) : lead}
           <IconBtn name="X" label={tr("关闭详情")} onClick={close} />
         </div>
         <div className="edittitle">
@@ -396,6 +409,7 @@ export function Detail({
               <ReminderFields task={t} change={save} />
             </>
           )}
+          <ExtraFields task={t} change={save} repeating={repeating} />
           <div className="editblock">
             <b>{tr("完成程度")}</b>
             {t.steps.length ? (
@@ -456,6 +470,7 @@ export function Detail({
             </form>
             {tooLong && <small role="alert" className="danger">{tr("步骤名称需为 1–300 个字符。")}</small>}
           </div>
+          {more}
         </div>
         <div className="detail-dates">
           <TaskKind repeating={repeating} change={(on) => {

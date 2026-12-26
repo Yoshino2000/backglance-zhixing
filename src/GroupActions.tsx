@@ -1,6 +1,7 @@
 import { tr } from "./locale";
 import { useState } from "react";
 import type { ListItem, TaskRow, RemovedList } from "./api";
+import { hosted } from "./platform";
 import { I, Modal } from "./ui";
 
 export function ListActions({ act }: { act: (op: "editlist" | "archive" | "deletegroup") => void }) {
@@ -76,7 +77,7 @@ export function RemoveGroup({
           </label>
         </div>
       )}
-      <p>{tr("可在回收站恢复项目。启用同步后，删除和恢复也会同步到其他电脑。")}</p>
+      <p>{tr(hosted ? "可在回收站恢复项目。" : "可在回收站恢复项目。启用同步后，删除和恢复也会同步到其他电脑。")}</p>
       {error && <small className="danger">{error}</small>}
       <div className="actions">
         <button className="btn" disabled={busy} onClick={close}>

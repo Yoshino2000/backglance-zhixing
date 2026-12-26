@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>知行插件预览</title>
+    <style>
+      body { margin: 0; font: 13px/1.5 system-ui, "Microsoft YaHei UI"; display: grid; grid-template-rows: auto 1fr; height: 100vh; }
+      header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 6px 12px; background: #20242c; color: #eee; }
+      #pages { display: flex; min-height: 0; }
+      #pages iframe { flex: 1; border: 0; min-width: 0; }
+      #background { display: none; }
+      .bare header { display: none; }
+      .bare body { grid-template-rows: 1fr; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>模拟宿主（不是 Backglance）</b>
+      <button id="second">开关第二个窗口</button>
+      <button id="page">开关页面</button>
+      <button id="worker">开关后台</button>
+      <span id="island"></span>
+      <select id="front" title="正在使用的窗口"></select>
+      <span id="permissions"></span>
+      <span id="state"></span>
+    </header>
+    <div id="pages"></div>
+    <iframe id="background"></iframe>
+    <script>
+      // ?bare shows only the plugin page, for screenshots at the size Backglance gives it
+      if (location.search === "?bare") document.documentElement.className = "bare";
+      const plugin = "{{plugin}}", $ = id => document.getElementById(id);
+      const call = (method, params) => fetch("/call", { method: "POST", body: JSON.stringify({ method, params }) }).then(r => r.json(), error => {
+        console.error("preview call failed", method, error);
+        return { error: String(error) };
+      });
+      addEventListener("message", async e => {
+        if (e.data?.stopped) { $("state").textContent = "后台因无响应被停止"; return; }
+        if (typeof e.data?.id !== "number") return;
+        const { id, method, params } = e.data;
+        e.source?.postMessage({ id, ...await call(method, params) }, e.origin);
+      });
+      function open() {
+        const frame = document.createElement("iframe");
+        frame.sandbox = "allow-scripts allow-same-origin";
+        frame.src = plugin + "/ui/index.html";
+        $("pages").append(frame);
+      }
+      const run = on => { $("background").src = on ? plugin + "/_launcher.html" : "about:blank"; $("background").dataset.on = on ? 1 : ""; };
+      $("background").sandbox = "allow-scripts allow-same-origin";
+      $("second").onclick = () => $("pages").children.length > 1 ? $("pages").lastChild.remove() : open();
+      $("page").onclick = () => $("pages").children.length ? $("pages").replaceChildren() : open();
+      $("worker").onclick = () => run(!$("background").dataset.on);
+      const send = (eventName, data) => $("background").contentWindow.postMessage({ eventName, data }, "*");
+      const kinds = { Code: ["code", "编程", "#8b7bf0"], WINWORD: ["write", "写作", "#f0a35e"], chrome: ["read", "资料", "#5aa9e6"], WeChat: ["chat", "沟通", "#4fc1a6"], hindsight: ["other", "其他", "#a7adba"] };
+      const windows = [["", "离开电脑"], ["Code", "messages.json - backglance-plugin - Visual Studio Code"], ["WINWORD", "毕业论文 第三章.docx - Word"], ["WINWORD", "搬家清单.docx - Word"],
+        ["chrome", "Pull requests · Backglance - Google Chrome", "github.com"], ["chrome", "论文写作 - 知乎 - Google Chrome", "zhuanlan.zhihu.com"], ["WeChat", "微信"], ["hindsight", "Backglance"]];
+      $("front").append(...windows.map(([app, title], i) => new Option(app && title !== app ? app + "：" + title : title, i)));
+      /** Backglance tells of another app or, in a browser, another page. It does not tell of another window of
+       * the same app, nor, on Windows, of its own windows. It leaves out what the plugin may not know. */
+      let told = "";
+      const focus = (app, title, host) => {
+        const front = app + "|" + (host ? title : "");
+        if (app === "hindsight" || front === told) return;
+        told = front;
+        const may = name => window.preview?.granted.includes(name), [id, name, color] = kinds[app] ?? [];
+        send("focus.changed", { at: new Date().toISOString(), away: !app, app: app && may("focus.app") ? app : null, category: app && may("focus.category") ? { id, name, color, icon: "Tag" } : null,
+          title: app && may("focus.title") ? title : null, host: app && may("focus.title") ? host ?? null : null });
+      };
+      $("front").onchange = () => focus(...windows[$("front").value]);
+      async function show() {
+        const { result } = await call("preview.state");
+        window.preview = result;
+        $("state").textContent = `后台${$("background").dataset.on ? "运行" : "停止"} · 通知 ${result.log.length}${result.log.length ? "：" + result.log.at(-1).body : ""}`;
+        const pieces = result.island ? [result.island.closed.left, result.island.closed.right, result.island.open.topRight, ...result.island.open.left, ...result.island.open.right] : [];
+        $("island").replaceChildren("岛：", ...pieces.map(p => {
+          if (p.type !== "button") return " " + (p.type === "text" ? [p.text].flat().map(t => t.text ?? t).join("") : p.type) + " ";
+          const button = document.createElement("button");
+          button.textContent = p.text ?? p.icon;
+          button.onclick = () => send("island.clicked", { button: p.id });
+          return button;
+        }));
+        if (!$("permissions").children.length) for (const name of result.all) {
+          const label = document.createElement("label"), box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = result.granted.includes(name);
+          box.name = name;
+          box.onchange = () => call("preview.grant", [...$("permissions").querySelectorAll(":checked")].map(b => b.name));
+          label.append(box, name + " ");
+          $("permissions").append(label);
+        }
+      }
+      setInterval(show, 1000);
+      open();
+      run(true);
+    </script>
+  </body>
+</html>

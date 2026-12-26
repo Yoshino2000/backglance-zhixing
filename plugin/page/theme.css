@@ -1,0 +1,490 @@
+/* The colours, sizes and controls of Backglance (src/styles/tokens.css, its default look), so that the
+   plugin does not look like another program inside its window. The first block gives the components
+   shared with the desktop app their colours. Classes that start with `z-` are the plugin's own. */
+:root {
+  color-scheme: light;
+  --content: #fff;
+  --card: #fbfbfd;
+  --detail: #fbfbfd;
+  --sidebar: #f4f4f6;
+  --primary: #6c5ce7;
+  --button-text: #fff;
+  --fill-primary: #6c5ce7;
+  --selected: #ece9fb;
+  --text: #1d1c25;
+  --body: #2e2c3a;
+  --muted: #6b6680;
+  --faint: #6b6680;
+  --disabled: #9a96aa;
+  --line: #ededf0;
+  --line-strong: rgb(0 0 0 / 8%);
+  --stroke: #dfdfe3;
+  --soft: #f6f5fd;
+  --light: #f8f8fa;
+  --wash: rgb(108 92 231 / 12%);
+  --fill: rgb(0 0 0 / 4.5%);
+  --fill-strong: rgb(0 0 0 / 7.5%);
+  --green: #027833;
+  --orange: #aa4c01;
+  --danger: #cf0f19;
+  --danger-soft: rgb(239 68 68 / 12%);
+  --star: #d97706;
+  --violet: #6d3fc4;
+  --coral: #b4234a;
+  --amber: #aa4c01;
+  --ocean: #1d4ed8;
+  --mint: #027833;
+  --sunset: #aa4c01;
+  --blue-stroke: #dcd8f7;
+  --raised: #fff;
+  --shade: 0 1px 2px rgb(20 20 40 / 4%), 0 8px 20px rgb(20 20 40 / 6%);
+  --shadow: 0 4px 12px rgb(20 20 40 / 8%), 0 12px 28px rgb(20 20 40 / 10%);
+  --shadow-dialog: 0 12px 36px rgb(20 20 40 / 22%), 0 2px 6px rgb(20 20 40 / 12%);
+  --backdrop: rgb(20 20 40 / 32%);
+  --thumb: rgb(0 0 0 / 18%);
+  --radius: 8px;
+  --rest: #d7d6de;
+  /* How much of a project's colour goes into a block of time */
+  --tint: 11%;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.2, .64, 1);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--content);
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --content: #16161a;
+  --card: #1d1d23;
+  --detail: #1d1d23;
+  --sidebar: #222229;
+  --primary: #a294f5;
+  --button-text: #16131f;
+  --fill-primary: #6c61bb;
+  --selected: #2f2a49;
+  --text: #dadae1;
+  --body: #c6c6d0;
+  --muted: #9b9ba6;
+  --faint: #9b9ba6;
+  --disabled: #6c6c78;
+  --line: #2a2a31;
+  --line-strong: rgb(255 255 255 / 10%);
+  --stroke: #393942;
+  --soft: #211f2e;
+  --light: #202026;
+  --wash: rgb(139 123 240 / 18%);
+  --fill: rgb(255 255 255 / 6%);
+  --fill-strong: rgb(255 255 255 / 10%);
+  --green: #4ade80;
+  --orange: #fbbf24;
+  --danger: #f87171;
+  --danger-soft: rgb(248 113 113 / 16%);
+  --star: #fbbf24;
+  --violet: #c4a8ff;
+  --coral: #ff97ac;
+  --amber: #fbbf24;
+  --ocean: #60a5fa;
+  --mint: #4ade80;
+  --sunset: #fbbf24;
+  --blue-stroke: #413a68;
+  --raised: #2b2b33;
+  --shade: 0 1px 2px rgb(0 0 0 / 20%), 0 8px 20px rgb(0 0 0 / 22%);
+  --shadow: 0 4px 12px rgb(0 0 0 / 40%), 0 12px 28px rgb(0 0 0 / 40%);
+  --shadow-dialog: 0 12px 36px rgb(0 0 0 / 55%), 0 2px 6px rgb(0 0 0 / 40%);
+  --backdrop: rgb(0 0 0 / 55%);
+  --thumb: rgb(255 255 255 / 20%);
+  --rest: #4b4b57;
+  --tint: 21%;
+}
+* {
+  scrollbar-color: var(--thumb) transparent;
+}
+body {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--body);
+}
+::selection {
+  background: var(--wash);
+}
+h1, h2, h3 {
+  color: var(--text);
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: -.015em;
+}
+h2 {
+  font-size: 15px;
+  letter-spacing: -.005em;
+}
+b, strong {
+  font-weight: 600;
+}
+p, small {
+  font-size: 12px;
+}
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+:is(button, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* Controls shared with the desktop app */
+.btn {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+  box-shadow: none;
+  transition: background-color .18s var(--ease-out), border-color .18s var(--ease-out), transform .12s ease-out;
+}
+.btn.small {
+  height: 26px;
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.btn:not(:disabled):hover, .btn.chosen {
+  background: var(--fill-strong);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.btn:not(:disabled):active {
+  transform: scale(.98);
+}
+.btn.primary, .btn.primary:not(:disabled):hover {
+  background: var(--fill-primary);
+  border-color: transparent;
+  color: #fff;
+}
+.btn.primary:not(:disabled):hover {
+  background: color-mix(in oklab, var(--fill-primary) 88%, black);
+  filter: none;
+}
+.btn.destructive {
+  background: var(--danger-soft);
+  border-color: transparent;
+  color: var(--danger);
+}
+.btn.destructive:not(:disabled):hover {
+  background: var(--danger);
+  border-color: transparent;
+  color: var(--content);
+}
+.icon, .star {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.icon:hover, .icon.on {
+  background: var(--fill);
+  color: var(--text);
+}
+.star, .star:not(.lit, :hover) {
+  color: var(--muted);
+}
+.star.lit, .star:hover {
+  color: var(--star);
+}
+.link, .subtle {
+  font-size: 12px;
+}
+.subtle:hover, .link:hover {
+  text-decoration: none;
+  color: var(--primary);
+}
+.badge, .pill {
+  background: var(--fill);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 18px;
+  min-width: 18px;
+  padding: 0 6px;
+}
+.pill {
+  color: var(--text);
+  line-height: 22px;
+  padding-inline: 9px;
+}
+.pill:is(:hover, [aria-pressed="true"]) {
+  background: var(--wash);
+  color: var(--primary);
+  outline: 0;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  box-shadow: none;
+}
+.seg {
+  padding: 3px;
+  background: var(--fill);
+  border-radius: 10px;
+}
+.seg button {
+  min-width: 40px;
+  height: 24px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+.seg button.current {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 8%), 0 2px 6px rgb(20 20 40 / 4%);
+}
+.meter {
+  height: 6px;
+  background: var(--fill-strong);
+}
+.check {
+  width: 18px;
+  height: 18px;
+  border-color: var(--disabled);
+}
+.check:hover, .picked .check {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.check.done, .editor .check.done, .gname .check.done {
+  background: var(--fill-primary);
+  border-color: transparent;
+  color: #fff;
+}
+.check.done svg {
+  width: 12px;
+  height: 12px;
+}
+.switch {
+  width: 34px;
+  height: 20px;
+  flex: none;
+  background: var(--rest);
+}
+.switch:checked {
+  background: var(--fill-primary);
+}
+.switch:after {
+  width: 16px;
+  height: 16px;
+  top: 2px;
+  left: 2px;
+  background: #fff;
+}
+.switch:checked:after {
+  transform: translateX(14px);
+}
+.empty {
+  padding: 34px 16px;
+  gap: 6px;
+  font-size: 12px;
+}
+.empty b {
+  font-size: 13px;
+}
+.empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--muted);
+}
+.empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.toast {
+  bottom: 20px;
+  padding: 0 6px 0 14px;
+  min-height: 38px;
+  gap: 10px;
+  border-radius: 10px;
+  background: rgb(28 28 36 / 94%);
+  color: #fff;
+  font-size: 12px;
+  box-shadow: var(--shadow);
+}
+:root[data-mode="dark"] .toast {
+  border: 1px solid var(--stroke);
+}
+.toast button {
+  color: #b9aefc;
+  font-weight: 600;
+  text-decoration: none;
+}
+.toast .icon {
+  color: rgb(255 255 255 / 65%);
+}
+.toast .icon:hover {
+  background: rgb(255 255 255 / 12%);
+}
+dialog, dialog.editor.task-detail {
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-dialog);
+}
+dialog::backdrop {
+  background: var(--backdrop);
+  backdrop-filter: blur(4px);
+}
+dialog[open] {
+  animation: z-rise .2s var(--ease-out);
+}
+.modalbody {
+  padding: 20px 22px 18px;
+  gap: 14px;
+}
+.modalbody > .actions {
+  gap: 8px;
+  margin-top: 4px;
+}
+.listdialog input:not([type="color"]) {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--content);
+  font-size: 13px;
+}
+.listdialog input:not([type="color"]):focus-visible {
+  outline-offset: -1px;
+}
+.colors {
+  flex-wrap: wrap;
+}
+.colors button:has(svg) {
+  box-shadow: 0 0 0 2px var(--content), 0 0 0 4px var(--primary);
+}
+.project-paint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.project-paint label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.project-paint input[type="color"] {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.project-paint input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.project-paint input::-webkit-color-swatch {
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+.project-paint input[type="text"] {
+  width: 7.6em;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--fill);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Adding a task */
+.composer {
+  background: var(--content);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  transition: border-color .18s, box-shadow .18s;
+}
+.composer:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.composebar {
+  min-height: 42px;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+}
+.composebar input {
+  font-size: 13px;
+}
+.composebar input:focus-visible {
+  outline: 0;
+}
+.composebar .addsign {
+  color: var(--muted);
+}
+.composebar .btn {
+  margin-left: 4px;
+}
+.composer .tools {
+  margin: 0 12px;
+  padding: 8px 0;
+  font-size: 12px;
+}
+
+/* Progress in the chart: the pill around the number shows the focus */
+.row-progress .num:focus-within {
+  border-color: var(--primary);
+}
+.row-progress .num input:focus-visible {
+  outline: 0;
+}
+
+/* Which calendars are shown */
+.calendar-picker .cp-popup {
+  width: 236px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  font-size: 12.5px;
+}
+.cp-popup header {
+  padding: 2px 4px 4px 10px;
+  font-size: 13px;
+}
+.cp-popup .cp-personal > small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.cp-popup .cp-manage {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.cp-popup .cp-manage svg {
+  color: var(--muted);
+}
+.cp-popup .cp-manage:hover {
+  background: var(--fill);
+}
+.cp-popup .cp-manage svg:last-child {
+  margin-inline-start: auto;
+}
+.cp-popup label {
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+@keyframes z-rise {
+  from { opacity: 0; transform: translateY(4px) scale(.99); }
+}

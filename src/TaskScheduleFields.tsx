@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ComponentType } from "react";
 import type { TaskPatch } from "./api";
 import { format } from "./lib/regional";
 import { tr } from "./locale";
+import { hosted } from "./platform";
 import { I, IconBtn } from "./ui";
 import { iso, move, week, weekday, weekName, localTime, pretty } from "./lib/dates";
 import { nextMonday } from "./lib/project";
@@ -175,6 +176,18 @@ export function ReminderFields({ task, change, draft }: OrdinaryProps & { draft?
   );
 }
 
+export type ExtraProps = {
+  task: { estimate?: number | null; cue?: string | null };
+  change: (patch: TaskPatch) => void;
+  repeating: boolean;
+};
+// Settings that only the plugin has, below the reminder.
+export const TaskExtras = createContext<ComponentType<ExtraProps> | null>(null);
+export function ExtraFields(props: ExtraProps) {
+  const Extras = useContext(TaskExtras);
+  return Extras && <Extras {...props} />;
+}
+
 type RepeatProps = {
   task: Schedule;
   change: (settings: Partial<RepeatOptions>) => void;
@@ -222,7 +235,7 @@ export function RepeatFields({ task, change }: RepeatProps) {
           </select>
         </label>
         <small>{tr("超出 2025–2027 年时按周一至周五重复。")}</small>
-      {rule === "workdays-jp" && <small>{tr("使用日本工作日规则前，请先将所有同步设备升级到支持此规则的版本。")}</small>}
+      {!hosted && rule === "workdays-jp" && <small>{tr("使用日本工作日规则前，请先将所有同步设备升级到支持此规则的版本。")}</small>}
       </>}
       {frequency === "weekly" && (
         <div className="repeat-days" role="group" aria-label={tr("每周")}>

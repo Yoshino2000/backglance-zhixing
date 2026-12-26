@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "paths": {
+      "@tauri-apps/api/core": ["./shim/core.ts"],
+      "@tauri-apps/api/event": ["./shim/event.ts"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["test"],
+  "references": []
+}

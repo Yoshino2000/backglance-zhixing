@@ -12,10 +12,12 @@ import {
   previewImport, repeatKinds, validEvent, type CalendarTarget, type LocalEvent, type UserCalendar,
 } from "./lib/userCalendars";
 import { lunarDay } from "./lib/lunarCalendar";
+import { hosted } from "./platform";
+import { CopyDialog, tableText, type CopyText } from "../plugin/page/CopyDialog";
 
 type Screen = CalendarTarget["screen"] | "edit" | "delete" | "remove" | "export";
 type Format = "xlsx" | "csv" | "ics";
-const formats: Record<Format, string> = { xlsx: "Excel (.xlsx)", csv: "CSV (.csv)", ics: "iCalendar (.ics)" };
+const formats: Record<Format, string> = { xlsx: hosted ? "Excel" : "Excel (.xlsx)", csv: "CSV (.csv)", ics: "iCalendar (.ics)" };
 const template: EventInput[] = [
   { date: "2027-04-01", name: "开学日", kind: "event", repeat: "none" },
   { date: "2027-06-12", name: "结婚纪念日", kind: "anniversary", repeat: "yearly" },
@@ -78,6 +80,7 @@ export function CalendarManager({ initial, day, close }: {
   const [fileName, file] = useState("");
   const [parsed, preview] = useState<ImportResult>();
   const [showDuplicates, duplicates] = useState(false);
+  const [copying, copy] = useState<CopyText>();
   const [destination, target] = useState(initial.screen === "import" ? "" : id);
   const selected = custom.find(c => c.id === id);
   const importingTo = custom.find(c => c.id === destination);
@@ -131,7 +134,16 @@ export function CalendarManager({ initial, day, close }: {
   }
   async function saveFile(ext: Format, events: EventInput[], label: string) {
     if (locked) return;
-    fail(""); notify(""); wait(true);
+    fail(""); notify("");
+    if (hosted) {
+      // A plugin page cannot save files: hand the content over through the clipboard
+      try {
+        copy(ext === "xlsx" ? { text: tableText(exportTable(events)) }
+          : { text: new TextDecoder().decode(ext === "ics" ? exportIcs(events, label) : exportCsv(events)), file: label + "." + ext });
+      } catch (e) { fail(message(e)); }
+      return;
+    }
+    wait(true);
     try {
       const safe = label.replace(/[\\/:*?"<>|]/g, "_").replace(/[. ]+$/, "").replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i, "_$1$2");
       const bytes = ext === "ics" ? exportIcs(events, label)
@@ -312,7 +324,7 @@ export function CalendarManager({ initial, day, close }: {
                 </select>
               </label>
               {format === "ics" && <small>{tr("其他日历软件可能只显示农历重复日程的首次日期。")}</small>}
-              {actions(tr("另存为"))}
+              {actions(tr(hosted ? "导出" : "另存为"))}
             </>}
             {screen === "import" && <>
               <div className="cm-bar cm-file">
@@ -356,8 +368,10 @@ export function CalendarManager({ initial, day, close }: {
       {error && <div role="alert" className="cm-error">{error}</div>}
       {notice && <div role="status" className="cm-success"><I name="CircleCheck" size={15} />{notice}</div>}
       {(screen === "list" || screen === "import") && <div className="cm-privacy">
-        <I name="HardDrive" size={16} />{tr("日历数据仅在本机处理，随本机备份保存，不参与任务同步。")}
+        <I name="HardDrive" size={16} />{tr(hosted ? "日历数据仅在本机处理，随本机备份保存。"
+          : "日历数据仅在本机处理，随本机备份保存，不参与任务同步。")}
       </div>}
+      {copying && <CopyDialog content={copying} close={() => copy(undefined)} />}
     </Modal>
   );
 }

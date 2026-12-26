@@ -1,0 +1,13 @@
+{
+  "id": "zhixing",
+  "name": "知行",
+  "version": "0.3.0",
+  "permissions": [
+    "stats.read", "stats.history", "categories.read", "categories.app.read",
+    "focus.changed", "focus.app", "focus.category", "focus.title", "notifications", "notifications.sound", "island"
+  ],
+  "storage_mb": 256,
+  "opens_in": "main",
+  "window": { "width": 1120, "height": 760 },
+  "runs_in_background": true
+}

@@ -1,0 +1,2025 @@
+/* The plugin's own pages. Colours and controls are in theme.css. */
+html, body, #root {
+  height: 100%;
+}
+.z-app {
+  height: 100vh;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.z-app > main {
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+/* The bar at the top */
+.z-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  /* In line with the page below, which is never wider than 1180px */
+  padding: 9px max(14px, calc((100% - 1180px) / 2 + 12px));
+  border-bottom: 1px solid var(--line);
+}
+.z-tabs {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--fill);
+}
+.z-tabs button {
+  height: 28px;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.z-tabs button:hover {
+  color: var(--text);
+}
+.z-tabs button[aria-current] {
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(20 20 40 / 8%), 0 2px 6px rgb(20 20 40 / 4%);
+}
+.z-tabs button[aria-current] svg {
+  color: var(--primary);
+}
+.z-tools {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin-inline-start: auto;
+}
+.z-bar .icon {
+  position: relative;
+}
+.z-count {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  min-width: 15px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--fill-primary);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 650;
+  line-height: 15px;
+}
+.z-timer {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 32px;
+  margin-inline-start: auto;
+  padding: 0 3px 0 4px;
+  border-radius: 10px;
+  background: var(--wash);
+}
+.z-timer + .z-tools {
+  margin-inline-start: 0;
+}
+.z-timer.still {
+  background: var(--fill);
+}
+.z-timer .icon {
+  width: 26px;
+  height: 26px;
+}
+.z-timer-task {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 7px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+}
+.z-timer-task:hover {
+  background: var(--fill);
+}
+.z-timer-task .clip {
+  max-width: 190px;
+}
+.z-timer time {
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.z-timer.still time {
+  color: var(--muted);
+}
+
+/* Pages */
+.z-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 22px 56px;
+}
+.z-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-height: 34px;
+}
+.z-head h1 {
+  font-size: 21px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.z-head h1 span {
+  margin-inline-start: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 450;
+}
+.z-head p {
+  margin: 0;
+}
+.z-head > div:first-child {
+  min-width: 0;
+}
+.z-when, .z-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.z-when h1 {
+  margin-inline-end: 6px;
+}
+.z-filters {
+  gap: 8px;
+}
+.z-filters select, .z-setting select, .z-create select, .z-quick select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--fill);
+  font-size: 12px;
+}
+.z-filters select {
+  max-width: 132px;
+}
+.z-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (min-width: 760px) {
+  .z-columns {
+    grid-template-columns: minmax(0, 1fr) 282px;
+  }
+  .z-review {
+    grid-template-columns: minmax(0, 1fr) 304px;
+  }
+}
+@media (min-width: 1080px) {
+  .z-columns {
+    grid-template-columns: minmax(0, 1fr) 348px;
+    gap: 24px;
+  }
+}
+.z-main, .z-aside, .z-stackup, .z-time {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.z-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 719px) {
+  /* One below the other: what was done comes before what was not */
+  .z-period {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .z-period > .z-stackup {
+    display: contents;
+  }
+  .z-period > .z-stackup > :nth-child(2) {
+    order: 1;
+  }
+}
+.z-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 13px 16px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shade);
+}
+.z-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+}
+.z-card > header h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+.z-card > header h2 small {
+  font-weight: 450;
+}
+.z-card > header strong {
+  color: var(--text);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.z-card .link {
+  gap: 3px;
+  padding: 2px 0;
+}
+.z-views {
+  display: flex;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.z-views button {
+  height: 32px;
+  color: var(--muted);
+  font-weight: 550;
+  border-block: 2px solid transparent;
+}
+.z-views button:hover {
+  color: var(--text);
+}
+.z-views button[aria-pressed="true"] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+.z-swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.z-more {
+  align-self: center;
+}
+
+/* Tasks */
+.z-section {
+  display: flex;
+  flex-direction: column;
+}
+.z-section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 30px;
+}
+.z-section h2, .z-section h2 button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.z-section h2 small {
+  color: inherit;
+  font-weight: 450;
+}
+.z-section h2 button:hover {
+  color: var(--text);
+}
+.z-section.danger h2, .z-section.danger h2 button {
+  color: var(--danger);
+}
+.z-section > .empty {
+  border: 1px dashed var(--stroke);
+  border-radius: 12px;
+}
+.z-task {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 4px 4px 4px 10px;
+  border-bottom: 1px solid var(--line);
+  transition: background-color .12s;
+}
+.z-task:hover {
+  background: var(--fill);
+  border-radius: 8px;
+}
+.z-task.current {
+  background: var(--wash);
+  border-radius: 8px;
+}
+.z-task-open {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  justify-content: center;
+  display: flex;
+  gap: 1px;
+  min-width: 0;
+  padding: 3px 6px 3px 8px;
+  text-align: start;
+  user-select: text;
+}
+.z-task-open > b {
+  max-width: 100%;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.z-task.done .z-task-open > b {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.z-task.still > svg {
+  color: var(--muted);
+}
+.z-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 17px;
+}
+.z-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.z-meta .dot {
+  width: 7px;
+  height: 7px;
+}
+.danger {
+  color: var(--danger);
+}
+.orange {
+  color: var(--orange);
+}
+.z-percent, .z-spent {
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.z-spent {
+  margin-inline: 4px 2px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--fill);
+  line-height: 18px;
+}
+.z-task .z-go {
+  color: var(--disabled);
+}
+.z-task:hover .z-go, .z-go:focus-visible, .z-go.on {
+  color: var(--primary);
+}
+.z-task .z-go:hover {
+  background: var(--wash);
+}
+.z-task .star:not(.lit, :hover) {
+  color: var(--disabled);
+}
+.z-task > .btn {
+  margin-inline: 6px 4px;
+}
+
+/* What the day held so far */
+.z-brief {
+  width: 100%;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  font-size: 12px;
+}
+.z-brief > span:first-child, .z-brief b {
+  flex: none;
+  color: var(--text);
+}
+.z-brief > span:first-child {
+  color: var(--muted);
+}
+.z-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.z-sum > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.z-sum small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.z-sum strong {
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+}
+.z-stack {
+  display: flex;
+  gap: 1px;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--fill);
+}
+.z-stack i {
+  flex: none;
+  min-width: 1px;
+}
+.z-stack .loose {
+  opacity: .38;
+}
+.z-share {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -6px;
+  padding: 0;
+  list-style: none;
+}
+.z-share li > * {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 27px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  color: var(--body);
+  font-size: 12px;
+  text-align: start;
+}
+.z-share button:hover {
+  background: var(--fill);
+}
+.z-share time {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--text);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.z-share small {
+  flex: none;
+  margin-inline-start: 6px;
+  font-size: 11px;
+}
+.z-share .clip small {
+  margin-inline-start: 6px;
+}
+.z-share li small + time {
+  margin-inline-start: 0;
+}
+.z-share li > * > small {
+  margin-inline-start: auto;
+}
+.z-share svg {
+  color: var(--disabled);
+}
+.z-share button:hover svg {
+  color: var(--primary);
+}
+.z-share .loose .z-swatch {
+  opacity: .45;
+}
+
+/* Time from top to bottom */
+.z-lanes, .z-axis {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+}
+.z-lanes {
+  padding-bottom: 9px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.z-lanes span:last-child {
+  padding-inline-start: 8px;
+}
+.z-axis {
+  position: relative;
+}
+.z-axis > time, .z-hours time {
+  position: absolute;
+  inset-inline-start: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-6px);
+}
+.z-axis::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 40px;
+  background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px var(--hour));
+}
+.z-lane {
+  position: relative;
+  grid-column: 2;
+}
+.z-lane.plan {
+  margin-inline-end: 6px;
+}
+.z-lane.real {
+  grid-column: 3;
+}
+.z-strip {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 5px;
+  border-radius: 2px;
+}
+.z-plan, .z-act, .z-log {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  overflow: hidden;
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 15px;
+  text-align: start;
+}
+.z-act, .z-log {
+  inset-inline: 8px 0;
+}
+.z-plan > *, .z-act > *, .z-log > * {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.z-plan > b, .z-log > b {
+  font-weight: 600;
+}
+.z-plan.tall > b, .z-log.tall > b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.z-plan > b svg {
+  display: inline;
+  margin-inline-end: 3px;
+  vertical-align: -1px;
+}
+.z-plan > span, .z-log > span, .z-act > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.z-plan {
+  border: 1px solid color-mix(in srgb, var(--ink) 38%, var(--content));
+  background: color-mix(in srgb, var(--ink) var(--tint), var(--content));
+  padding: 1px 6px;
+}
+.z-plan.done {
+  opacity: .62;
+}
+.z-act {
+  /* Opaque: the lines of the hours pass behind */
+  background: linear-gradient(var(--fill), var(--fill)), var(--card);
+}
+.z-act > b {
+  color: var(--muted);
+  font-weight: 500;
+}
+.z-act.linked {
+  background: color-mix(in srgb, var(--ink) calc(var(--tint) - 2%), var(--content));
+}
+.z-act.tiny {
+  background: none;
+}
+.z-act:hover {
+  background: linear-gradient(var(--fill-strong), var(--fill-strong)), var(--card);
+}
+.z-log {
+  padding-inline-start: 10px;
+  background: color-mix(in srgb, var(--ink) calc(var(--tint) + 9%), var(--content));
+  box-shadow: inset 3px 0 var(--ink);
+}
+.z-plan:hover, .z-log:hover {
+  background: color-mix(in srgb, var(--ink) calc(var(--tint) + 15%), var(--content));
+}
+.z-axis .short {
+  padding-block: 0;
+  line-height: var(--row);
+}
+.z-axis .short > span, .z-axis .tiny > * {
+  display: none;
+}
+.z-now {
+  position: absolute;
+  inset-inline: 38px 0;
+  height: 0;
+  border-top: 1px solid var(--danger);
+  pointer-events: none;
+}
+.z-now::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -2px;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+.z-day .z-timeline {
+  margin-top: 4px;
+}
+
+/* Above the page */
+.z-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  outline: 0;
+  background: var(--content);
+  color: var(--body);
+  box-shadow: var(--shadow);
+}
+:root[data-mode="dark"] :is(.z-popover, dialog) {
+  background: var(--card);
+}
+.z-popover:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: z-drop .14s var(--ease-out);
+}
+@keyframes z-drop {
+  from { opacity: 0; transform: translateY(-3px); }
+}
+.z-popover > b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+.z-popover > b span {
+  color: var(--muted);
+  font-weight: 450;
+}
+.z-popover > small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.z-menu {
+  padding: 4px;
+  min-width: 180px;
+  border-radius: 10px;
+}
+.z-menu button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 9px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: var(--body);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.z-menu button > span {
+  flex: 1;
+  text-align: start;
+}
+.z-menu button svg, .z-menu button small {
+  flex: none;
+  color: var(--muted);
+}
+.z-menu button small {
+  font-size: 11px;
+}
+.z-menu .z-menu-back {
+  color: var(--text);
+  font-weight: 550;
+}
+.z-menu .dot {
+  flex: none;
+}
+.z-menu-date {
+  display: grid;
+  gap: 8px;
+  width: 196px;
+  padding: 6px 10px 8px;
+}
+.z-menu-date input {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+.z-menu .z-menu-date .btn {
+  justify-content: center;
+  width: auto;
+  color: #fff;
+}
+.z-menu button:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--fill);
+  color: var(--text);
+  outline: 0;
+}
+.z-menu .danger, .z-menu .danger svg, .z-menu .danger:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--danger);
+}
+.z-menu hr {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.z-options {
+  display: flex;
+  flex-direction: column;
+  max-height: 264px;
+  margin: 0 -6px;
+  overflow: auto;
+}
+.z-options > button, .z-hits > button, .z-own {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 12px;
+  text-align: start;
+}
+.z-options > button:not(:disabled):hover, .z-options > button:focus-visible, .z-own:hover, .z-hits > [aria-selected="true"] {
+  background: var(--fill);
+}
+.z-options small, .z-hits small, .z-own small {
+  flex: none;
+  max-width: 45%;
+  margin-inline-start: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.z-options small.orange {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--orange);
+}
+.z-options > p, .z-hits + p, .z-alerts > p {
+  padding: 8px;
+  text-align: center;
+}
+.strike {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.z-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.z-picked {
+  min-width: 230px;
+}
+.z-picked ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.z-picked li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  line-height: 22px;
+}
+.z-picked li time, .z-logs time {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.z-link {
+  width: 292px;
+}
+.z-link > small {
+  line-height: 1.55;
+}
+.z-which {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+.z-which label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  cursor: pointer;
+}
+.z-which input[type="radio"] {
+  flex: none;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.z-which label.off {
+  color: var(--muted);
+  cursor: default;
+}
+.z-which small {
+  line-height: 1.55;
+}
+.z-which + .z-which, .z-link > .z-which ~ .z-options {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.z-rule {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.z-rule select, .z-rule input, .z-which input[type="date"], .z-days input {
+  height: 28px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 12px;
+}
+.z-which input[type="date"] {
+  height: 24px;
+  padding: 0 4px;
+}
+.z-hints {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.z-hints .pill {
+  max-width: 100%;
+}
+.z-days {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.z-days label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.z-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+  color: var(--muted);
+}
+.z-find:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--wash);
+}
+.z-find input, .z-find input:focus-visible {
+  flex: 1;
+  color: var(--text);
+  outline: 0;
+}
+/* A task's estimate, and the occasion to be reminded of it */
+.z-estimate .flex {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.z-estimate label {
+  gap: 5px;
+}
+.task-detail .z-cue .z-find input {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.task-detail .z-cue .z-options {
+  max-height: 172px;
+  margin: 0;
+}
+.task-detail .z-cue .z-options > button {
+  min-height: 28px;
+}
+.z-ahead {
+  color: var(--muted);
+  font-size: 12px;
+}
+.z-daybox {
+  width: 268px;
+}
+.day-mark {
+  color: var(--muted);
+}
+.day-mark:is(.holiday, .rest) {
+  color: var(--danger);
+}
+.z-own {
+  margin: 0 -8px;
+  width: calc(100% + 16px);
+}
+.z-alerts {
+  width: 340px;
+  max-width: calc(100vw - 16px);
+}
+.z-alert {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.z-alert-open {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  color: var(--text);
+  text-align: start;
+}
+.z-alert-open .clip {
+  max-width: 100%;
+}
+.z-alert .btn {
+  padding: 0 8px;
+  gap: 4px;
+}
+.z-span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.z-span input, .z-quick > input {
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.z-span input:disabled {
+  opacity: .5;
+}
+.z-span small {
+  margin-inline-start: 6px;
+}
+.z-quick {
+  width: 318px;
+}
+.z-quick .z-span {
+  flex-wrap: nowrap;
+}
+.z-quick .z-span input {
+  width: 82px;
+  padding: 0 6px;
+}
+.z-quick select {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+}
+dialog.z-record {
+  width: min(440px, 94vw);
+}
+.z-record .z-options {
+  max-height: 232px;
+}
+.z-create {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.z-create > .clip {
+  flex: 1;
+  color: var(--muted);
+}
+.z-create b {
+  color: var(--text);
+}
+.z-create select {
+  max-width: 116px;
+}
+dialog.z-search {
+  width: min(560px, 94vw);
+  margin-top: 12vh;
+  padding: 10px;
+}
+.z-search .z-find {
+  height: 42px;
+  border-color: transparent;
+  box-shadow: none;
+}
+.z-search .z-find input {
+  font-size: 15px;
+}
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--muted);
+  font: 10px/16px inherit;
+  font-family: inherit;
+}
+.z-hits {
+  max-height: 46vh;
+  overflow: auto;
+}
+.z-hits > button {
+  min-height: 36px;
+  font-size: 13px;
+}
+.z-logs {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.z-logs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.z-logs li > time {
+  margin-inline-start: auto;
+}
+.z-logs .icon {
+  width: 24px;
+  height: 24px;
+}
+.z-lead time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The task's details keep their layout, at the text size of Backglance */
+dialog.editor.task-detail {
+  --ed-font: .875;
+}
+.task-detail .edittitle :is(input, textarea):focus-visible {
+  outline: 0;
+}
+.task-detail form.step {
+  border-bottom: 0;
+}
+.task-detail form.step input:focus-visible {
+  outline: 0;
+}
+.task-detail textarea:focus-visible {
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+/* Projects */
+.z-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.z-projects li > button {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.25fr) minmax(110px, 1fr) minmax(74px, .7fr) 88px 92px;
+  justify-content: stretch;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shade);
+  text-align: start;
+}
+.z-projects li > button:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--line));
+}
+.z-projects.old li > button {
+  min-height: 42px;
+  box-shadow: none;
+  opacity: .75;
+}
+.z-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.z-name b {
+  color: var(--text);
+  font-size: 14px;
+}
+.z-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.z-meter {
+  display: block;
+  flex: none;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fill-strong);
+}
+.z-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.z-far {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.z-far .z-meter {
+  width: 90px;
+}
+.z-next {
+  color: var(--muted);
+  font-size: 11px;
+}
+.z-next.danger {
+  color: var(--danger);
+}
+.z-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.z-spark i {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  opacity: .8;
+}
+.z-week-time {
+  text-align: end;
+}
+.z-week-time b, .z-week-time small {
+  display: block;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.z-week-time b {
+  color: var(--text);
+}
+.z-week-time small {
+  font-size: 11px;
+}
+.z-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.z-colors > * {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+}
+.z-colors > :is([aria-checked="true"], .on) {
+  box-shadow: 0 0 0 2px var(--content), 0 0 0 4px var(--primary);
+}
+.z-colors label {
+  position: relative;
+  border: 1px dashed var(--stroke);
+  color: var(--muted);
+}
+.z-colors input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.z-bars {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  height: 132px;
+  padding-top: 14px;
+}
+.z-bars > div {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 18px;
+}
+.z-bars > div > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--fill);
+}
+.z-range h2 button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: -3px -7px;
+  padding: 3px 7px;
+  border-radius: 7px;
+  color: inherit;
+  font: inherit;
+}
+.z-range h2 button:hover {
+  background: var(--fill);
+}
+.z-bars i {
+  flex: none;
+}
+.z-bars .linked, .z-key .linked .z-swatch {
+  opacity: .42;
+}
+.z-bars .today > span {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+.z-bars .later > span {
+  opacity: .5;
+}
+.z-bars time {
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.z-peak {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.z-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.z-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.z-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.z-chips > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 12px;
+}
+.z-chips > .over {
+  border-style: dashed;
+  color: var(--muted);
+}
+.z-chips small {
+  flex: none;
+  font-size: 11px;
+}
+.z-chips .i {
+  color: var(--muted);
+}
+.z-chips > button:hover {
+  background: var(--fill);
+}
+.z-chart, .z-calendar {
+  height: 100%;
+  min-height: 480px;
+  padding-bottom: 16px;
+}
+.z-chart .gantt {
+  min-height: 0;
+}
+
+/* A week in rows */
+.z-weekrows {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+}
+.z-weekrows button {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 104px;
+  gap: 10px;
+  justify-content: stretch;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  text-align: start;
+  font-size: 12px;
+}
+.z-weekrows button:not(:disabled):hover {
+  background: var(--fill);
+}
+.z-weekrows .today {
+  background: var(--wash);
+}
+.z-weekrows .z-stack {
+  height: 14px;
+}
+.z-weekrows time {
+  color: var(--text);
+  font-weight: 550;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A month in days */
+.z-monthdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.z-monthdays button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 5px;
+  min-height: 72px;
+  padding: 6px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  text-align: start;
+}
+.z-monthdays button:not(:disabled):hover {
+  background: var(--fill);
+}
+.z-monthdays .today {
+  border-color: var(--primary);
+}
+.z-monthdays span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.z-monthdays b {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+}
+.z-monthdays :disabled b {
+  color: var(--disabled);
+}
+.z-monthdays small {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+}
+.z-monthdays time {
+  overflow: hidden;
+  color: var(--body);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.z-monthdays .z-stack {
+  height: 6px;
+  margin-top: auto;
+}
+
+/* Calendar */
+.z-month {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.z-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.z-weekdays span {
+  padding-inline-start: 8px;
+}
+.z-weeks {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+}
+.z-week-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  min-height: 0;
+}
+.z-week-row + .z-week-row {
+  border-top: 1px solid var(--line);
+}
+.z-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 3px 5px 2px;
+  overflow: hidden;
+  text-align: start;
+}
+.z-cell + .z-cell {
+  border-inline-start: 1px solid var(--line);
+}
+.z-cell:hover {
+  background: var(--fill);
+}
+.z-cell.weekend {
+  background: color-mix(in srgb, var(--fill) 55%, transparent);
+}
+.z-cell.over {
+  background: var(--wash);
+}
+.z-cell:focus-visible {
+  outline-offset: -2px;
+}
+.z-date {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 21px;
+  overflow: hidden;
+}
+.z-date > b {
+  flex: none;
+  min-width: 21px;
+  height: 21px;
+  border-radius: 11px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 21px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.z-cell.dim .z-date {
+  opacity: .42;
+}
+.z-cell.today .z-date > b, .z-week-days .today > b {
+  background: var(--fill-primary);
+  color: #fff;
+}
+.z-cell > small {
+  padding-inline-start: 4px;
+  font-size: 10px;
+  line-height: 14px;
+}
+.z-page .cal-mark {
+  position: static;
+  display: flex;
+  flex: 0 1 auto;
+  gap: 3px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  font-size: 10px;
+  font-weight: 450;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.cal-mark > * {
+  flex: none;
+}
+.cal-mark .own {
+  flex: 0 1 auto;
+  color: color-mix(in srgb, var(--event-color) 65%, var(--text));
+}
+.z-event {
+  position: absolute;
+  display: block;
+  height: 20px;
+  padding: 0 3px;
+}
+.z-event > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 19px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ink) calc(var(--tint) + 4%), var(--content));
+  color: var(--text);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.z-event.plan > span {
+  box-shadow: inset 3px 0 var(--ink);
+  padding-inline-start: 8px;
+}
+.z-event:is(.due, .alert) > span {
+  background: none;
+  color: var(--ink);
+}
+.z-event.repeat > span {
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 34%, var(--content));
+}
+.z-event.later {
+  opacity: .55;
+}
+.z-event time {
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.z-event svg {
+  color: var(--ink);
+}
+.z-event.done > span {
+  color: var(--muted);
+  text-decoration: line-through;
+  background: var(--fill);
+}
+.z-event:hover > span {
+  background: color-mix(in srgb, var(--ink) calc(var(--tint) + 15%), var(--content));
+}
+.z-weekbox {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.z-weekbox.listed {
+  grid-template-columns: minmax(0, 1fr) 224px;
+}
+.z-side {
+  min-height: 0;
+}
+.z-side .z-options {
+  max-height: none;
+  flex: 1;
+}
+.z-week {
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--card);
+}
+.z-week-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--card);
+}
+.z-week-days, .z-week-body {
+  display: grid;
+  grid-template-columns: 48px repeat(7, minmax(0, 1fr));
+}
+.z-week-days > button {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 1px 5px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 4px 3px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+}
+.z-week-days > button:hover {
+  background: var(--fill);
+}
+.z-week-days b {
+  min-width: 20px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 20px;
+}
+.z-week-days .cal-mark {
+  flex-basis: 100%;
+  justify-content: center;
+}
+.z-week-days .z-loose {
+  flex-direction: column;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.z-week-days .z-loose.on {
+  color: var(--primary);
+}
+.z-loose b {
+  line-height: 15px;
+  color: var(--primary);
+  font-size: 11px;
+}
+.z-allday {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  min-height: 24px;
+  border-top: 1px solid var(--line);
+}
+.z-allday > span {
+  padding: 5px 0 0 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.z-allday > div {
+  position: relative;
+}
+.z-allday .z-event {
+  padding: 0 2px;
+  touch-action: none;
+}
+.z-week-body {
+  position: relative;
+}
+/* The hours stay in sight when the week is wider than the window */
+.z-hours, .z-week-days .z-loose, .z-allday > span {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 3;
+  background: var(--card);
+}
+.z-hours time {
+  inset-inline: 0 7px;
+  text-align: end;
+}
+.z-col {
+  position: relative;
+  min-width: 0;
+  border-inline-start: 1px solid var(--line);
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--hour) - 1px), var(--line) calc(var(--hour) - 1px) var(--hour));
+}
+.z-col.weekend {
+  background-color: color-mix(in srgb, var(--fill) 55%, transparent);
+}
+.z-col.today {
+  background-color: color-mix(in srgb, var(--wash) 45%, transparent);
+}
+.z-real {
+  position: absolute;
+  inset: 0 auto 0 1px;
+  display: block;
+  width: 6px;
+}
+.z-real i {
+  position: absolute;
+  inset-inline: 0;
+  border-radius: 2px;
+}
+.z-real .loose {
+  opacity: .38;
+}
+.z-col .z-plan {
+  touch-action: none;
+  cursor: grab;
+}
+.z-col .z-plan.done {
+  cursor: pointer;
+}
+.z-col :is(.tiny, .short) > span {
+  display: none;
+}
+.z-col .tiny {
+  padding-block: 0;
+}
+.z-week.dragging, .z-week.dragging * {
+  cursor: grabbing;
+}
+.z-plan.ghost, .z-event.ghost > span {
+  box-shadow: 0 4px 14px rgb(20 20 40 / 18%);
+}
+.z-col .ghost.z-plan, .z-event.ghost {
+  z-index: 3;
+  pointer-events: none;
+}
+.z-grip {
+  position: absolute;
+  inset: auto 0 0;
+  height: 7px;
+  cursor: ns-resize;
+}
+.z-plan:hover .z-grip::after {
+  content: "";
+  position: absolute;
+  inset: 2px calc(50% - 9px) auto;
+  height: 2px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+.z-moment {
+  position: absolute;
+  inset-inline: 8px 1px;
+  z-index: 2;
+  justify-content: flex-start;
+  gap: 3px;
+  height: 15px;
+  overflow: hidden;
+  border-top: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.z-moment span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.z-col .z-now {
+  inset-inline: 0;
+}
+.z-grab {
+  touch-action: none;
+  cursor: grab;
+}
+.z-loosebox {
+  width: 260px;
+}
+.z-loosebox b small {
+  font-weight: 450;
+}
+
+/* Settings */
+.z-settings {
+  max-width: 720px;
+}
+.z-settings .z-card {
+  gap: 12px;
+}
+.z-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 32px;
+}
+.z-setting label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.z-setting label b {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.z-setting > .btn, .z-setting > select {
+  flex: none;
+}
+.z-settings .regional {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.z-settings .regional h2 {
+  font-size: 14px;
+}
+.z-settings .regional select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--fill);
+  font-size: 12px;
+}
+.z-backups .recovery-row {
+  padding: 9px 0;
+}
+.backup-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.recovery-row > :first-child {
+  flex: 1;
+}
+.copy-dialog textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  resize: vertical;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.copy-dialog .actions small {
+  margin-inline-end: auto;
+  align-self: center;
+}
+dialog.z-notices {
+  width: min(680px, 94vw);
+}
+.z-notices pre {
+  max-height: 60vh;
+  margin: 0;
+  overflow: auto;
+  font: 11px/1.6 Consolas, monospace;
+  white-space: pre-wrap;
+}
+.z-error {
+  text-align: center;
+}
+
+/* Words are longer here, and the name of the timed task needs room too */
+@media (max-width: 899px) {
+  :is(:lang(en), :lang(ja)) .z-tabs svg {
+    display: none;
+  }
+}
+/* Narrow: Backglance's window made small, or text enlarged in Windows */
+@media (max-width: 719px) {
+  .z-tabs button {
+    padding: 0 9px;
+  }
+  .z-tabs button svg {
+    display: none;
+  }
+  .z-bar {
+    flex-wrap: wrap;
+    padding-inline: 12px;
+  }
+  .z-timer {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .z-timer-task {
+    flex: 1;
+    justify-content: flex-start;
+  }
+  .z-timer-task .clip {
+    flex: 1;
+    max-width: none;
+    text-align: start;
+  }
+  .z-timer + .z-tools {
+    margin-inline-start: auto;
+  }
+  .z-page {
+    padding-inline: 14px;
+  }
+  .z-projects li > button {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px 14px;
+  }
+  .z-spark {
+    display: none;
+  }
+  .z-week-time {
+    text-align: start;
+  }
+  .z-week-time :is(b, small) {
+    display: inline;
+    margin-inline-end: 6px;
+  }
+  .z-weekrows button {
+    grid-template-columns: 78px minmax(0, 1fr) 84px;
+  }
+  .z-week-days, .z-week-body {
+    min-width: 620px;
+  }
+  .z-allday {
+    min-width: 620px;
+  }
+}
+@media (max-width: 470px) {
+  .z-tabs button {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .z-spent, .z-percent {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

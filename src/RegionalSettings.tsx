@@ -2,6 +2,7 @@ import { useState } from "react";
 import { tr, language } from "./locale";
 import { useCalendars } from "./calendarPreferences";
 import { format, formatKey, setFormat, system, type FormatPrefs } from "./lib/regional";
+import { hosted } from "./platform";
 import "./regional.css";
 
 export function RegionalSettings() {
@@ -43,7 +44,7 @@ export function RegionalSettings() {
         </select>
       </label>
       <p>{tr("仅影响新选的工作日重复规则。节假日显示不改变已有任务。")}{tr("超出 2025–2027 年时按周一至周五重复。")}</p>
-      {prefs.workdays === "workdays-jp" && <p>{tr("使用日本工作日规则前，请先将所有同步设备升级到支持此规则的版本。")}</p>}
+      {!hosted && prefs.workdays === "workdays-jp" && <p>{tr("使用日本工作日规则前，请先将所有同步设备升级到支持此规则的版本。")}</p>}
       <label className="between">{tr("每周起始日")}
         <select value={prefs.firstDay} onChange={e => edit({firstDay:e.target.value as FormatPrefs["firstDay"]})}>
           <option value="system">{tr("跟随系统")} · {system.sunday ? tr("星期日") : tr("星期一")}</option>

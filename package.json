@@ -10,7 +10,10 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "test": "vitest run"
+    "test": "vitest run",
+    "plugin:test": "tsc -p plugin && vitest run --config vitest.plugin.config.ts",
+    "plugin:build": "node plugin/scripts/build.mjs && python -X utf8 plugin/scripts/package.py",
+    "plugin:preview": "node plugin/scripts/preview.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

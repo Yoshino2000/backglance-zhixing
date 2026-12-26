@@ -1,5 +1,7 @@
 import { displayTime, format, sundayFirst } from "./regional";
 import { language, tr } from "../locale";
+import { hosted } from "../platform";
+import { estimateText, findLength } from "./length";
 import { nextRepeatDate } from "./recurrence";
 import type { ListItem, TaskPatch, TaskRow } from "../api";
 
@@ -190,6 +192,7 @@ export function parseInput(
   lists: ListItem[] = [],
   now = new Date(),
   meridiem?: 0 | 12,
+  lengths = hosted,
 ): Parsed {
   const raw = input.trim(),
     today = iso(now);
@@ -220,7 +223,7 @@ export function parseInput(
     p.advance = minutes;
     words.take(lead);
   }
-  const after = words.text.match(/(半|[零〇一二三四五六七八九十两\d]+)(分钟|小时)后提醒我?/);
+  const after = words.text.match(/(半|[零〇一二三四五六七八九十两\d]+)\s*(?:个\s*)?(分钟|小时)后\s*提醒我?/);
   if (after) {
     const n = (after[1] === "半" ? 0.5 : cn(after[1])) * (after[2] === "小时" ? 60 : 1);
     const at = new Date(+now + 60000 * n);
@@ -354,10 +357,18 @@ export function parseInput(
         if (d === today) p.inToday = true;
       }
     }
+    const dated = part.text !== orig, length = lengths && findLength(part.text);
+    if (length) {
+      // Two of them belong to two things. They stay where they are
+      if (p.estimate) return parseInput(input, lists, now, meridiem, false);
+      p.estimate = length.minutes;
+      part.take(length.hit);
+    }
     const title = part.title();
-    if (title && part.text !== orig && names.length) return fail("识别到多个事项，请分别添加");
+    if (title && dated && names.length) return fail("识别到多个事项，请分别添加");
     if (title) names.push(title);
   }
+  if (p.estimate && !names.length) return parseInput(input, lists, now, meridiem, false);
   if (p.repeatRule) {
     if (p.planUntil || p.dueDate) return fail("重复任务只需选择频率和提醒，请去掉计划区间或截止日期");
     const reference = p.planStart || p.remindAt?.slice(0, 10) || today;
@@ -390,6 +401,10 @@ export function parseInput(
     // reminder calculated from the planned start as an independent alarm.
     if (!due) p.advance = -1;
   }
+  if (p.estimate && p.planFrom && !p.planUntil) {
+    const end = Number(p.planFrom.slice(0, 2)) * 60 + Number(p.planFrom.slice(3)) + p.estimate;
+    if (end < 1440) p.planUntil = pad(Math.floor(end / 60)) + ":" + pad(end % 60);
+  }
   if (p.planStart)
     out.tags.push(
       pretty(p.planStart, today) +
@@ -399,6 +414,7 @@ export function parseInput(
   if (p.dueDate && !p.repeatRule)
     out.tags.push(pretty(p.dueDate, today) + (p.dueTime ? " " + displayTime(p.dueTime) : "") + tr(" 截止"));
   if (p.remindAt) out.tags.push((p.repeatRule ? displayTime(p.remindAt.slice(11)) : pretty(p.remindAt, today)) + tr(" 提醒"));
+  if (p.estimate) out.tags.push(estimateText(p.estimate));
   if (!out.tags.length) return out;
   out.title = names.join("，").trim();
   if (!out.title) return fail("请填写任务名称");

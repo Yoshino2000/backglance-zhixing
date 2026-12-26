@@ -2,6 +2,8 @@ import { system } from "./lib/regional";
 import messages from "./messages.json";
 
 type Language = "zh" | "en" | "ja";
+// The plugin build adds the few sentences only it shows
+export const addMessages = (more: Record<string, string[]>) => void Object.assign(messages, more);
 let current: Language = "zh";
 export const language = () => current;
 export function setLocale(v: string) {

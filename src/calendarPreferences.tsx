@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { holidaysFor, system } from "./lib/regional";
+import { listen } from "@tauri-apps/api/event";
 import { getCalendars, saveCalendars } from "./api";
+import { hosted } from "./platform";
 import { calendarIndex, dayInfo, type UserCalendar } from "./lib/userCalendars";
 import { defaultCalendars, normalizeCalendars, type Calendars } from "./lib/holidays";
 
@@ -61,6 +63,12 @@ export function CalendarPreferences({ children }: { children: ReactNode }) {
       .finally(() => { if (active) working(false); });
     return () => { active = false; };
   }, [read]);
+  useEffect(() => {
+    // Another window of the plugin may change the calendars
+    if (!hosted) return;
+    const off = listen("calendars-changed", () => reload((n) => n + 1));
+    return () => { void off.then((stop) => stop()); };
+  }, []);
   async function save(data: UserCalendar[]) {
     if (busy || failed || saving.current) throw new Error("暂时无法保存日历，请重试。");
     saving.current = true;

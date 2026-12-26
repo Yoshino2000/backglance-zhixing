@@ -1,10 +1,11 @@
 import { hour12 } from "./lib/regional";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { listen } from "@tauri-apps/api/event";
 import * as api from "./api";
 import { errorText, kindLabel, progressLabel, recoverySources } from "./lib/recovery";
 import { language, setLocale, tr } from "./locale";
 import { applyAppearance, normalizeMode, normalizeTheme, resolveMode } from "./theme";
+import { hosted } from "./platform";
 import { I, Modal } from "./ui";
 import logo from "./assets/Zhixing.svg";
 import "./recovery.css";
@@ -27,8 +28,8 @@ function Counts({ source }: { source: Source }) {
   </div>;
 }
 
-export function BackupRow({ source, select, disabled = false }: {
-  source: Source; select: () => void; disabled?: boolean;
+export function BackupRow({ source, select, disabled = false, children }: {
+  source: Source; select: () => void; disabled?: boolean; children?: ReactNode;
 }) {
   const invalid = "valid" in source && !source.valid;
   const workspace = source.kind === "workspace";
@@ -45,8 +46,9 @@ export function BackupRow({ source, select, disabled = false }: {
         ? <small className="danger">{tr(source.problem || "此项暂不可用")}</small>
         : <Counts source={source} />}
     </div>
-    <button className="btn small" title={source.path} aria-label={[label, kind, date].join(" · ")}
+    <button className="btn small" title={hosted ? undefined : source.path} aria-label={[label, kind, date].join(" · ")}
       disabled={disabled || invalid} onClick={select}>{label}</button>
+    {children}
   </div>;
 }
 
@@ -142,7 +144,7 @@ export function RestoreDialog(props: RestoreProps) {
     {item && <div className="recovery-preview">
       <div className="recovery-name"><strong>{tr(kindLabel(item.kind))}</strong><time>{when(item.createdAt)}</time></div>
       {review && <Counts source={review.source} />}
-      <small className="recovery-source" title={item.path} tabIndex={0}>{item.path}</small>
+      {!hosted && <small className="recovery-source" title={item.path} tabIndex={0}>{item.path}</small>}
     </div>}
     {!empty && !review && !error && <Progress stage="checking" />}
     {review && <>
@@ -153,8 +155,9 @@ export function RestoreDialog(props: RestoreProps) {
       </details>}
       <p>{tr(props.startup
         ? "将从所选内容创建独立的本机资料库，保留原文件。新资料库不会自动同步。"
+        : hosted ? "恢复前会自动备份当前资料库，之后可以随时换回。"
         : "恢复前会备份当前资料库。恢复后将切换到新的本机资料库并刷新界面，原资料库保留。新资料库不会自动同步。")}</p>
-      {blocked && <small className="danger">{tr("请先结束专注计时。如需同步，请使用新的空文件夹。")}</small>}
+      {blocked && <small className="danger">{tr(hosted ? "请先结束计时。" : "请先结束专注计时。如需同步，请使用新的空文件夹。")}</small>}
     </>}
     {empty && <p>{tr("知行将切换到新的空白资料库。原资料库和备份仍会保留在本机。")}</p>}
     {stage ? <Progress stage={stage} /> : error ? <p role="alert" className="danger">{tr(error)}</p>
@@ -184,7 +187,7 @@ export function WorkspaceLoading({ error, retry, switching }: {
       <p role="alert">{tr(error || "无法打开知行")}</p>
       <p>{tr("重新读取不会再次执行恢复。")}</p>
       <div className="actions">
-        <button className="btn" onClick={() => void api.requestQuit().catch(e => warn(errorText(e)))}>{tr("退出知行")}</button>
+        {!hosted && <button className="btn" onClick={() => void api.requestQuit().catch(e => warn(errorText(e)))}>{tr("退出知行")}</button>}
         <button className="btn primary" onClick={retry}>{tr("重新读取")}</button>
       </div>
       {quitError && <p className="danger">{tr(quitError)}</p>}
